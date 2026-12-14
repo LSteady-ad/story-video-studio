@@ -1,0 +1,27 @@
+{
+  "_说明": "这是三镜示例。实际使用时由 AI 根据故事扩写成 20—40 镜。name 用英文短名做文件名。",
+  "title": "示例：霜降的早晨",
+  "shots": [
+    {
+      "name": "s01_street",
+      "image_prompt": "画面：霜降清晨的江南老街，浓重白雾，青石板路微湿发亮，两侧木结构店铺半掩，悬挂的木匾字迹模糊不可辨认，巷子深处透出一点冷白光。空无一人，空无动物。构图：横向街景，街道向画面纵深延伸，雾气占画面上半部。青灰色冷静色调，清晨柔光。",
+      "motion_prompt": "Static camera, absolutely no pan or zoom. Dense morning fog drifts slowly from the right side to the left side across the frame, covering about half the screen in 4 seconds. Wet stone pavement reflects warm lantern light, the reflections shimmer gently. Calm, cold, quiet atmosphere.",
+      "narration": "霜降的早晨，这家铺子有个规矩——缝不遮。",
+      "promo_narration": "江南老街有家补物斋，霜降那天，一只猫打碎了客人寄修的青瓷碗。"
+    },
+    {
+      "name": "s02_counter",
+      "image_prompt": "画面：铺子内油灯下，一位干瘦的老匠人坐在画面左侧木柜台前，右手握细毛笔。柜台右角蹲着一只四爪雪白、脖子系褪色红绳的狸花猫。柜台上青瓷碗插一枝浅黄桂花。中景，老匠人在左，猫在右，留出上方空间。",
+      "motion_prompt": "Fixed camera. Motion in order: 1) the craftsman moves the brush tip slowly along the crack of the celadon bowl; 2) he stops and places the brush flat on the counter; 3) the tabby cat with the faded red string keeps sitting, only its tail tip swings gently twice; 4) the oil lamp flame flickers slightly.",
+      "narration": "爷爷叮嘱过：这只碗，冬至前客人来取，别碰。",
+      "refs": ["role_cat.png"]
+    },
+    {
+      "name": "s03_shatter",
+      "frame_source": "reuse_prev",
+      "image_prompt": "（接上一段尾帧，不需要生成首帧）",
+      "motion_prompt": "Fixed camera. Motion in order: 1) the tabby cat lowers its body, rear slightly raised, pupils widen, ears flatten back; 2) the cat pounces forward and its right front paw strikes the rim of the celadon bowl; 3) the bowl falls off the counter and breaks into seven or eight pieces on the wooden FLOOR in slow motion; 4) the osmanthus flowers scatter and roll on the floor.",
+      "narration": "一只飞蛾扑向灯。碗，掉了。"
+    }
+  ]
+}

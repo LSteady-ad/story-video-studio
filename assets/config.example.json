@@ -1,0 +1,53 @@
+{
+  "_说明": "把三家 API 填好；密钥只写本地这个文件，不要外传。headers 可覆盖默认鉴权头。",
+
+  "image": {
+    "base_url": "https://api.agnes-ai.cn/v1",
+    "api_key": "在这里填文生图API密钥",
+    "model": "agnes-image-2.5-flash",
+    "path": "/images/generations",
+    "size": "2K",
+    "ratio": "16:9",
+    "response_format": "url",
+    "headers": {"Authorization": "Bearer 在这里填文生图API密钥"},
+    "timeout": 300
+  },
+
+  "video": {
+    "base_url": "https://api.agnes-ai.cn/v1",
+    "api_key": "在这里填生视频API密钥",
+    "keys": [],
+    "model": "agnes-video-2.5-flash",
+    "submit_path": "/videos",
+    "poll_path": "/agnesapi",
+    "mode": "keyframe",
+    "seconds": "4",
+    "size": "720P",
+    "poll_timeout": 900,
+    "headers": {"Authorization": "Bearer 在这里填生视频API密钥"}
+  },
+
+  "tts": {
+    "base_url": "https://api.xiaomimimo.com/v1",
+    "api_key": "在这里填TTS_API密钥",
+    "model": "mimo-v2.5-tts",
+    "path": "/chat/completions",
+    "voice": "白桦",
+    "style": "自然、清晰地朗读下面的旁白，语气克制、有画面感。",
+    "format": "mp3",
+    "headers": {"api-key": "在这里填TTS_API密钥"}
+  },
+
+  "style": "国风三维动画",
+  "style_prefix": "中国风三维动画电影质感，青灰与琥珀金配色，柔和暖侧光，浅景深，轻微胶片颗粒，细腻毛发与釉面质感，温暖角色造型。画面干净，构图留出运动空间。",
+  "negative": "画面内不要出现任何可辨认文字、字幕、水印、logo、畸形肢体、多余爪子或手指、五官扭曲、过曝。",
+
+  "ratio_visual": "16:9",
+  "segment_seconds": 4.0,
+  "narration": true,
+  "subtitle": true,
+  "promo": true,
+  "promo_shots": [],
+  "promo_tail_seconds": 2.5,
+  "promo_gain": "10dB"
+}
