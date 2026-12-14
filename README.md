@@ -1,37 +1,49 @@
-# story-video-studio
+# Story Video Studio
 
-#### 介绍
-端到端 AI 故事视频工作流 skill：文生图 → 图生视频 → TTS 配音 → 中文字幕 → 成片与宣传片。支持多画风、多 API 服务商。
+把一句话主题做成一部带配音、带中文字幕的动画短片 + 宣传片。
 
-#### 软件架构
-软件架构说明
+这是一个给 WorkBuddy 用的 Skill。它由一位普通本科生在做完一门 Java 课的综合项目后整理出来的——那个项目要交一个故事视频和宣传片，我把整条能跑通的路子沉淀成了这个技能，别人装上就能直接用。
 
+## 它能做什么
 
-#### 安装教程
+一句话概括：文生图出首帧 → 图生视频逐镜生成 → TTS 配音 → 按发音时长烧中文字幕 → 拼接混音成片 → 再剪一条宣传片。
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+你只需要给一句话主题或者现成故事，AI 会自己扩写故事、拆镜、写画面提示词和旁白。画风可以选——国风动画、写实电影、日漫、3D 卡通、水彩插画、赛博朋克都行，也可以自己写。字幕和配音都能开关。
 
-#### 使用说明
+关键的一点是：字幕不需要任何 API，是按每段配音的实际发音时长在本地用 ffmpeg 生成的。用户要提供的只有三套接口——文生图、图生视频、TTS 配音。
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## 怎么用
 
-#### 参与贡献
+1. 下载 zip，解压到 `~/.workbuddy/skills/story-video-studio/`（或者项目目录下的 `.workbuddy/skills/`）。
+2. 对 WorkBuddy 说一句"做个动画短片"之类的，技能会自动触发。
+3. 按提示填三家 API、选画风、决定要不要字幕/配音。
+4. 剩下的交给 AI。
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+更细的说明在 `SKILL.md`，里面把每一步该怎么走都写清楚了。
 
+## 目录里有什么
 
-#### 特技
+- `SKILL.md` — 主文档，工作流全在这里
+- `scripts/` — 7 个脚本：初始化、文生图、图生视频、配音、字幕、宣传片、统一 API 客户端
+- `references/` — API 配置对照、提示词要点、故事写法、踩坑记录
+- `assets/` — config 和分镜的模板
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+## 依赖
+
+```
+pip install imageio-ffmpeg pillow
+```
+
+ffmpeg 由 imageio-ffmpeg 自带，不用单独装。
+
+## 关于密钥
+
+所有密钥只写在本地生成的 `config.json` 里，不写死在代码里。仓库和模板里都是占位符。**别把填好密钥的 config.json 传上去。**
+
+## 下载
+
+直接点仓库页面的绿色 `Code` 按钮 → `Download ZIP` 就能拿到全部文件。Release 页面也附了打包好的 zip。
+
+## License
+
+随便用，改也行。如果拿去做了作业或者作品，注明一下来源就好。
