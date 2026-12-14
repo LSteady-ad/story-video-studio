@@ -1,16 +1,19 @@
 {
-  "_说明": "这是三镜示例。实际使用时由 AI 根据故事扩写成 20—40 镜。name 用英文短名做文件名。",
+  "_说明": "这是三镜示例（同一场戏）。实际使用时由 AI 根据故事扩写成 20—40 镜。name 用英文短名做文件名。",
+  "_segment说明": "每镜必须标 segment：同一连续场景用同一个值，换场景/换时间/换地点就换一个值。段首镜一定用新首帧；段内想接上一镜尾帧的镜再标 frame_source: reuse_prev。",
   "title": "示例：霜降的早晨",
   "shots": [
     {
       "name": "s01_street",
-      "image_prompt": "画面：霜降清晨的江南老街，浓重白雾，青石板路微湿发亮，两侧木结构店铺半掩，悬挂的木匾字迹模糊不可辨认，巷子深处透出一点冷白光。空无一人，空无动物。构图：横向街景，街道向画面纵深延伸，雾气占画面上半部。青灰色冷静色调，清晨柔光。",
+      "segment": "sc1",
+      "image_prompt": "画面：霜降清晨的江南老街，浓重白雾，青石板路微湿发亮，两侧木结构店铺半掩，悬挂的木匾字迹模糊不可辨认，巷子深处透出一点冷白光。空无一人，空无动物，空无猫。构图：横向街景，街道向画面纵深延伸，雾气占画面上半部。青灰色冷静色调，清晨柔光。",
       "motion_prompt": "Static camera, absolutely no pan or zoom. Dense morning fog drifts slowly from the right side to the left side across the frame, covering about half the screen in 4 seconds. Wet stone pavement reflects warm lantern light, the reflections shimmer gently. Calm, cold, quiet atmosphere.",
       "narration": "霜降的早晨，这家铺子有个规矩——缝不遮。",
       "promo_narration": "江南老街有家补物斋，霜降那天，一只猫打碎了客人寄修的青瓷碗。"
     },
     {
       "name": "s02_counter",
+      "segment": "sc1",
       "image_prompt": "画面：铺子内油灯下，一位干瘦的老匠人坐在画面左侧木柜台前，右手握细毛笔。柜台右角蹲着一只四爪雪白、脖子系褪色红绳的狸花猫。柜台上青瓷碗插一枝浅黄桂花。中景，老匠人在左，猫在右，留出上方空间。",
       "motion_prompt": "Fixed camera. Motion in order: 1) the craftsman moves the brush tip slowly along the crack of the celadon bowl; 2) he stops and places the brush flat on the counter; 3) the tabby cat with the faded red string keeps sitting, only its tail tip swings gently twice; 4) the oil lamp flame flickers slightly.",
       "narration": "爷爷叮嘱过：这只碗，冬至前客人来取，别碰。",
@@ -18,10 +21,18 @@
     },
     {
       "name": "s03_shatter",
+      "segment": "sc1",
       "frame_source": "reuse_prev",
-      "image_prompt": "（接上一段尾帧，不需要生成首帧）",
+      "image_prompt": "（段内接上一段尾帧，不需要生成首帧）",
       "motion_prompt": "Fixed camera. Motion in order: 1) the tabby cat lowers its body, rear slightly raised, pupils widen, ears flatten back; 2) the cat pounces forward and its right front paw strikes the rim of the celadon bowl; 3) the bowl falls off the counter and breaks into seven or eight pieces on the wooden FLOOR in slow motion; 4) the osmanthus flowers scatter and roll on the floor.",
       "narration": "一只飞蛾扑向灯。碗，掉了。"
+    },
+    {
+      "name": "s04_night",
+      "segment": "sc2",
+      "image_prompt": "（新大段：入夜，场景切换，段首镜必须重新生成首帧，绝不接上一段尾帧）画面：深夜的铺子内，油灯将熄，地上碎瓷片散落，老匠人背对镜头坐在柜台后，背影佝偻。窗外月色冷白。构图：低机位，前景是地上的碎瓷，后景是老人的背影。深蓝冷色调。",
+      "motion_prompt": "Static camera. The dying oil lamp flame gutters once. Slowly the old craftsman's shoulders rise and fall as he breathes. Moonlight through the window shifts a few centimeters across the floor. Nothing else moves.",
+      "narration": "夜里，老人对着一地碎片，坐了很久。"
     }
   ]
 }

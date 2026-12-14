@@ -12,6 +12,8 @@ agent_created: true
 
 一条关键事实先说在前面：**字幕不需要任何 API**，是按每段配音的实际发音时长在本地用 ffmpeg 生成的；用户需要提供的只有三套接口——文生图、图生视频、TTS 配音。
 
+另一条关于画面连贯的机制要单独记住：**镜头尾帧接力**。同一场戏里相邻的镜，可以把上一镜视频的最后一帧抽出来当下一镜的首帧，这样动作接得上、不会跳。但**大分段（换场景/换时间/换地点）之间绝不接力**——段首镜一律用文生图生成全新首帧，否则上个场景的尾帧硬接过来会画面错乱。这个边界由每镜的 `segment` 字段控制，脚本自动判断，见第 1、3 步和 `scripts/frame_source.py`。
+
 ## When to Use
 
 - 用户要做动画短片、故事视频、宣传片，且需要配音和字幕
@@ -66,12 +68,15 @@ agent_created: true
 ### 第 1 步 故事与分镜（AI 直接写，不需要脚本）
 - 一句话主题 → 按 `references/storytelling.md` 扩写成有起因—经过—转折—高潮—结局的故事，写进 `story.md`
 - 拆成 6—10 场、每场若干镜，写进 `storyboard.json`；每镜含 `image_prompt`（画面）和 `motion_prompt`（动作），旁白写进 `narration`
+- **每镜必须标 `segment`**（大段/场景编号，如 `sc1`、`sc2`）：同一连续场景用同一个值，换场景/换时间/换地点就换一个值。这是尾帧接力的边界，见第 3 步
+- **同一 segment 内需要动作连贯的镜，标 `frame_source: "reuse_prev"`**（下一镜接上一镜尾帧）；段首镜不要标，标了也会被脚本强制忽略
 - 关键约束：旁白全部写成**第三人称旁白**，不要写角色对白——AI 视频里角色不对嘴，一旦写成对话会非常违和
 - 每镜旁白控制在能读完后仍有余量：按 4 秒镜长，中文旁白约 18—24 字
 
 ### 第 2 步 文生图首帧
 运行 `scripts/gen_frames.py <项目目录>`：
-- 读 `storyboard.json`，逐镜生成首帧；`frame_source` 为 `reuse_prev` 的镜跳过（视频阶段接上一段尾帧）
+- 读 `storyboard.json`，逐镜生成首帧；段内标 `reuse_prev` 的镜跳过（第 3 步会接上一段尾帧）
+- **每个 segment 的第一镜一定生成新首帧**，哪怕误标了 `reuse_prev` 也强制忽略——大分段必须断开
 - 有 `roles/` 参考图时出现角色一致性的镜会自动带上参考图做图生图
 - 统一裁成 config 指定比例（默认 16:9）的 jpg
 - 断点续跑：已生成的帧直接跳过
@@ -80,8 +85,10 @@ agent_created: true
 ### 第 3 步 图生视频逐镜生成
 运行 `scripts/gen_clips.py <项目目录>`：
 - 每镜把首帧作为 `first_frame`，配 `motion_prompt` 提交视频任务
-- 支持首尾帧模式（`mode: keyframe`）；`frame_source: reuse_prev` 的镜自动抽上一段尾帧当首帧，保证镜头连贯
-- 提交与轮询都带指数退避重试（429/500/502/503 很常见）；支持多 key 轮换（在 config 里填 `video_keys` 数组）
+- **尾帧接力（镜头连贯的关键）**：段内标 `frame_source: reuse_prev` 的镜，用 ffmpeg 从**同一 segment 的上一段视频**抽最后一帧（`−sseof −0.35`，避开编码黑帧）当本镜首帧，动作接得上
+- **大分段不接力**：段首镜只找本段内的上一段，找不到就回退到文生图静态首帧，绝不跨 segment 抽尾帧；这样换场景/换时间时画面干净切换
+- 尾帧抽取失败或上一段缺失时自动回退静态首帧，不会卡住流程
+- 支持首尾帧模式（`mode: keyframe`）；提交与轮询都带指数退避重试（429/500/502/503 很常见）；支持多 key 轮换（在 config 里填 `video_keys` 数组）
 - 每段落地成 `clips/<name>.mp4`，已完成的段自动跳过，随时可中断续跑
 - 生成完自动把全部段无损拼成 `output/00_纯视频.mp4`（concat -c copy）
 
@@ -115,8 +122,9 @@ agent_created: true
 
 ### scripts/
 - `init_project.py` — 建目录和 config 模板
-- `gen_frames.py` — 文生图/图生图首帧
-- `gen_clips.py` — 图生视频、轮询、续跑、拼接
+- `frame_source.py` — **尾帧接力判定**：segment 段首强制断开、段内 reuse_prev 才接力（gen_frames/gen_clips 共用）
+- `gen_frames.py` — 文生图/图生图首帧（段首必生成，段内接力镜跳过）
+- `gen_clips.py` — 图生视频、抽尾帧接力、轮询、续跑、拼接
 - `gen_audio.py` — TTS 配音、对齐、混音
 - `gen_subtitles.py` — 按发音时长生成 SRT/ASS 并烧录
 - `make_promo.py` — 宣传片剪辑
@@ -125,7 +133,8 @@ agent_created: true
 ### references/
 - `api-setup.md` — 各家 API 的 base_url / 鉴权头 / 请求体 / 响应字段对照表，以及探测模型的方法
 - `prompt-guide.md` — 文生图、图生视频的文字提示词要点，七种画风的风格前缀模板，避坑清单
-- `storytelling.md` — 故事扩写与拆镜方法，旁白写法
+- `storytelling.md` — 故事扩写与拆镜方法，旁白写法（含 segment 标注）
+- `frame-continuity.md` — **尾帧接力与大分段边界**：两种首帧来源、segment 怎么标、接力判定表、motion_prompt 配合
 - `pitfalls.md` — 实测踩过的坑（中文伪字、音色陷阱、队列拥堵、音画对齐等）
 
 ### assets/

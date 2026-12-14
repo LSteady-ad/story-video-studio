@@ -4,6 +4,7 @@ import sys, json
 from pathlib import Path
 from PIL import Image
 from api_client import load_config, generate_image
+from frame_source import use_reuse_prev
 
 
 def resize_crop(src, dst, ratio):
@@ -40,10 +41,13 @@ def main():
     roles = root / 'roles'
     made = 0
 
-    for s in shots:
-        if s.get('frame_source') == 'reuse_prev':
-            print('跳过（接上一段尾帧）:', s['name'], flush=True)
+    for idx, s in enumerate(shots):
+        if use_reuse_prev(shots, idx):
+            print('跳过（段内接上一段尾帧）:', s['name'], flush=True)
             continue
+        # 段首镜：即使误标了 reuse_prev 也强制生成新首帧（大分段必须断开）
+        if s.get('frame_source') == 'reuse_prev':
+            print('  段首镜按新场景生成首帧（忽略 reuse_prev）:', s['name'], flush=True)
         out = frames / (s['name'] + '.jpg')
         if out.exists() and out.stat().st_size > 20000:
             print('已存在，跳过:', s['name'], flush=True)

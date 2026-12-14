@@ -3,6 +3,7 @@
 import sys, json, subprocess, time
 from pathlib import Path
 from api_client import load_config, submit_video, poll_video, download
+from frame_source import use_reuse_prev
 
 
 def ffmpeg():
@@ -11,9 +12,17 @@ def ffmpeg():
 
 
 def last_frame(clip, out):
+    """抽视频最后一帧当下一镜首帧。
+
+    用 -sseof -0.35 取结尾附近而不是精确最后一帧：末帧有时是编码补齐的黑帧/
+    重复帧，往前一点点更稳。抽到后统一缩放裁切由 gen_frames 的流程保证比例，
+    这里先出一帧高质量 jpg（q:v 2）。失败时返回 None，调用方回退到静态首帧。
+    """
     ff = ffmpeg()
-    subprocess.run([ff, '-y', '-sseof', '-0.2', '-i', str(clip), '-frames:v', '1',
-                    '-q:v', '2', str(out)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    r = subprocess.run([ff, '-y', '-sseof', '-0.35', '-i', str(clip), '-frames:v', '1',
+                        '-q:v', '2', str(out)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if r.returncode != 0 or not out.exists() or out.stat().st_size < 2000:
+        return None
     return out
 
 
@@ -37,27 +46,33 @@ def main():
     keys = cfg['video'].get('keys') or [cfg['video']['api_key']]
     ki = 0
 
-    for s in shots:
+    for idx, s in enumerate(shots):
         out = clips / (s['name'] + '.mp4')
         if out.exists() and out.stat().st_size > 100000:
             print('已存在，跳过:', s['name'], flush=True)
             continue
-        if s.get('frame_source') == 'reuse_prev':
-            # 找上一段的有效视频，抽尾帧
+        frame = frames / (s['name'] + '.jpg')
+        if use_reuse_prev(shots, idx):
+            # 段内接力：只找同 segment 的上一段，绝不跨大分段抽尾帧
+            cur_seg = s.get('segment') or '__default__'
             prev = None
-            idx = shots.index(s)
             for j in range(idx - 1, -1, -1):
-                p = clips / (shots[j]['name'] + '.mp4')
+                pj = shots[j]
+                if (pj.get('segment') or '__default__') != cur_seg:
+                    break  # 到本段开头了，不再往前跨段
+                p = clips / (pj['name'] + '.mp4')
                 if p.exists() and p.stat().st_size > 100000:
                     prev = p
                     break
-            if not prev:
-                print('  上一段视频缺失，跳过:', s['name'], flush=True)
-                continue
-            frame = frames / (s['name'] + '_frame.jpg')
-            last_frame(prev, frame)
-        else:
-            frame = frames / (s['name'] + '.jpg')
+            if prev:
+                tail = frames / (s['name'] + '_frame.jpg')
+                if last_frame(prev, tail):
+                    frame = tail
+                    print('  段内尾帧接力 <-', prev.stem, flush=True)
+                else:
+                    print('  尾帧抽取失败，回退静态首帧:', s['name'], flush=True)
+            else:
+                print('  段内上一段视频缺失，回退静态首帧:', s['name'], flush=True)
         if not frame.exists():
             print('  首帧缺失，跳过:', s['name'], flush=True)
             continue
